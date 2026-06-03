@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>To Do</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js" defer></script>
+    <script src="App.js" defer></script>
+  </head>
+  <body>
+    <div class="container" id="app" v-cloak>
+      <section class="add-task">
+        <div class="priority">
+          <span class="add-select-title"> Приоритет: </span>
+          <select class="select select__add" v-model="newTask.priority">
+            <option value="low">Низкий</option>
+            <option value="medium">Средний</option>
+            <option value="high">Высокий</option>
+          </select>
+        </div>
+        <div class="input-task">
+          <span class="task-title">Текст задачи</span>
+          <input
+            v-model="newTask.text"
+            @keydown.enter.prevent="addNewTask"
+            id="task-input"
+            class="task-input"
+            type="text"
+            placeholder="Введите текст..."
+          />
+        </div>
+        <div class="sumbut">
+          <button
+            type="button"
+            id="add-task"
+            class="submit-btn"
+            @click.prevent="addNewTask"
+          >
+            Пульнуть
+          </button>
+        </div>
+      </section>
+      <section class="filters">
+        <div class="left-bar">
+          <div class="priority-filter">
+            <span class="priority-title">Фильтр по приоритету</span>
+            <select class="select select__filter" v-model="priorityFilter">
+              <option value="any">Любой</option>
+              <option value="low">Низкий</option>
+              <option value="medium">Средний</option>
+              <option value="high">Высокий</option>
+            </select>
+          </div>
+          <span class="date-sort">Сортировка по дате</span>
+          <select class="select select__date" v-model="dateSort">
+            <option value="down">Дата создания ↓</option>
+            <option value="up">Дата создания ↑</option>
+          </select>
+        </div>
+        <div class="right-bar">
+          <div class="status-filter">
+            <span class="filter__status">Фильтр по статусу</span>
+            <div class="label-container">
+              <div class="label">
+                <input
+                  class="filter-checkbox"
+                  type="checkbox"
+                  v-model="activeFilter"
+                />
+                Активные
+              </div>
+              <div class="label">
+                <input
+                  class="filter-checkbox"
+                  type="checkbox"
+                  v-model="cancelFilter"
+                />
+                Отменённые
+              </div>
+              <div class="label">
+                <input
+                  class="filter-checkbox"
+                  type="checkbox"
+                  v-model="doneFilter"
+                />
+                Завершённые
+              </div>
+            </div>
+          </div>
+          <div class="priority-sort">
+            <span class="date-sort">Сортировка по приоритету</span>
+            <select class="select select__date" v-model="prioritySort">
+              <option value="up">Приоритет ↑</option>
+              <option value="down">Приоритет ↓</option>
+            </select>
+          </div>
+        </div>
+      </section>
+      <section class="tasks">
+        <div class="tasks-list">
+          <div v-for="task in sortedTasks" :key="task.id" class="list-item">
+            <span class="list-priority"
+              >{{ priorityStatus[task.priority] }}</span
+            >
+            <div class="task" :class="task.status + '_task'">
+              <div class="task-info">
+                <span class="task-text">{{ task.text }}</span>
+                <span class="task-date"
+                  >{{ task.date.toLocaleDateString() + " " +
+                  task.date.toLocaleTimeString() }}</span
+                >
+              </div>
+              <div class="task-buttons">
+                <button
+                  type="button"
+                  class="done"
+                  @click.prevent="doneTask(task.id)"
+                >
+                  ✔
+                </button>
+                <button
+                  type="button"
+                  class="cancel"
+                  @click.prevent="cancelTask(task.id)"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="task-delete"
+              @click.prevent="deleteTask(task.id)"
+            >
+              <img src="/img/trash.svg" alt="delete" />
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>
