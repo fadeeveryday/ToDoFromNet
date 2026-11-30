@@ -1,0 +1,49 @@
+:root{color-scheme:dark;--bg:#100d1b;--panel:#1c1729;--border:#393044;--muted:#aaa0b3;--pink:#fb83ae;--orange:#ffb77e}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#49304a 0,transparent 42%),radial-gradient(ellipse at 5% 15%,#30203b 0,transparent 37%),var(--bg);color:#f8f3f7;font-family:'DM Sans',sans-serif;min-height:100vh}button,input,select{font:inherit}[v-cloak]{display:none}.container{max-width:1200px;margin:auto;padding:72px 32px 36px}.header{display:flex;justify-content:space-between;align-items:end;margin-bottom:54px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:.2em;color:var(--pink);margin:0 0 14px}h1,h2,p{margin:0}h1,h2{font-family:Manrope,sans-serif}h1{font-size:clamp(48px,7vw,82px);letter-spacing:-.065em;line-height:1}h1 span{color:var(--pink)}.subtitle{color:#c4b9c9;margin-top:17px;font-size:15px}.header-count{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px}.header-count strong{font-size:30px;color:#f7d3df;font-weight:500}.add-task{padding:29px 32px 32px;border:1px solid #574054;border-radius:20px;background:linear-gradient(110deg,rgba(89,48,68,.46),rgba(34,26,45,.9));box-shadow:0 20px 65px #08061150}.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.section-heading .eyebrow{margin-bottom:7px}.section-heading h2,.list-heading h2{font-size:20px;letter-spacing:-.035em}.sparkle{color:var(--orange);font-size:25px}.add-fields{display:grid;grid-template-columns:minmax(0,1fr) 180px 155px;gap:14px;align-items:end}label,legend{display:block;color:#c9bac9;font-size:12px;font-weight:600;margin-bottom:9px}input[type=text],select{width:100%;height:49px;border:1px solid #514357;border-radius:9px;background:#171321;color:#f8f3f7;padding:0 14px;outline:none}input::placeholder{color:#897d90}input:focus,select:focus{border-color:var(--pink);box-shadow:0 0 0 3px #fb83ae25}select{cursor:pointer}.task-input[aria-invalid=true]{border-color:#ff8c9c}.task-error{color:#ff9fae;font-size:12px;margin-top:7px}.submit-btn{height:49px;border:0;border-radius:9px;background:linear-gradient(110deg,#ffbd86,#fb80ae);color:#271528;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:0 18px}.submit-btn:hover{filter:brightness(1.08)}button:disabled{opacity:.55;cursor:wait}.filters{display:flex;align-items:end;gap:18px;margin:35px 0 42px;flex-wrap:wrap}.filter-field{width:165px}.filter-field select{height:42px;background:#1b1726;border-color:#373040;font-size:12px}.status-filter{margin:0 0 0 auto;padding:0;border:0;min-width:0}.status-filter legend{padding:0}.label-container{display:flex;gap:6px;flex-wrap:wrap}.status-chip{margin:0;cursor:pointer}.status-chip input{position:absolute;opacity:0}.status-chip span{display:block;padding:12px 13px;border:1px solid #393040;border-radius:8px;color:#b7aabc;font-size:11px}.status-chip input:checked+span{background:#573446;border-color:#a85d7e;color:#ffd3e2}.status-chip input:focus-visible+span{outline:2px solid var(--pink);outline-offset:2px}.list-heading{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--border)}.list-heading h2 span{font-size:12px;color:var(--pink);margin-left:8px}.list-caption{font-size:10px;letter-spacing:.16em;color:#8e8194}.list-item{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:23px 4px;border-bottom:1px solid var(--border)}.task-info{min-width:0}.task-meta{display:flex;gap:10px;align-items:center;margin-bottom:10px}.list-priority{font-size:10px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;color:#f1a2c0}.list-priority.high{color:#ffb77e}.list-priority.medium{color:#c7a3f3}.task-status{color:#93879a;font-size:11px}.task-text{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}.task-date{display:block;color:#998c9e;font-size:11px;margin-top:9px}.done_task .task-text,.cancel_task .task-text{color:#a99dab;text-decoration:line-through}.task-buttons{display:flex;gap:7px;flex-shrink:0}.task-buttons button{width:38px;height:38px;border:1px solid #403547;border-radius:9px;background:#211a2b;color:#cbbdcd;font-size:18px;cursor:pointer}.task-buttons button:hover{border-color:#ed8fb2;color:#fff;background:#523344}.empty-state{padding:50px 4px;color:#a99cab;font-size:14px}footer{display:flex;justify-content:space-between;margin-top:65px;color:#786c80;font-size:9px;letter-spacing:.2em}footer span{color:#e888aa;font-size:16px}@media(max-width:800px){.container{padding:48px 20px 30px}.add-fields{grid-template-columns:1fr 150px}.input-task{grid-column:1/-1}.status-filter{margin-left:0;width:100%}.header{margin-bottom:36px}}@media(max-width:480px){.container{padding:36px 16px}.header-count span{display:none}.add-task{padding:23px 18px}.add-fields{grid-template-columns:1fr}.input-task{grid-column:auto}.filters{gap:14px;margin:28px 0}.filter-field{width:calc(50% - 7px)}.list-item{align-items:flex-start;flex-direction:column;gap:15px}.task-buttons{align-self:flex-end}.list-caption{display:none}}
+
+/* Task cards */
+.list-heading { margin-bottom: 16px; }
+.list-item {
+  position: relative;
+  margin-bottom: 12px;
+  padding: 22px 24px;
+  border: 1px solid #51405a;
+  border-left: 4px solid #f38cb6;
+  border-radius: 14px;
+  background: linear-gradient(115deg, #302136, #211a2c 70%);
+  box-shadow: 0 10px 30px #08061130;
+}
+.task-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 100px;
+  background: #60364f;
+  color: #ffd1e1;
+  font-size: 11px;
+  font-weight: 700;
+}
+.task-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.list-item.done_task {
+  border-color: #4e766d;
+  border-left-color: #8cdbc4;
+  background: linear-gradient(115deg, #203b38, #1b252d 75%);
+}
+.done_task .task-status { background: #31594f; color: #bcf4df; }
+.done_task .done { color: #c7f8e7; border-color: #7bc8ae; background: #31594f; }
+.list-item.cancel_task {
+  border-color: #75504e;
+  border-left-color: #f2a18f;
+  background: linear-gradient(115deg, #402b30, #281e2a 75%);
+}
+.cancel_task .task-status { background: #653d3b; color: #ffd0bf; }
+.cancel_task .cancel { color: #ffd9ca; border-color: #dc8f7c; background: #653d3b; }
+@media (max-width: 480px) {
+  .list-item { padding: 20px; }
+}

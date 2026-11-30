@@ -28,3 +28,19 @@ pids
 
 # npm package lock can be committed for reproducible installs
 # package-lock.json
+# SQLite data
+data/
+
+# Vite build
+dist/
+
+# Legacy local files and task import data
+/App.js
+/index.html
+/style.css
+/server.js
+/vite.config.js
+/img/
+/public/
+/server/
+/tasks.json
