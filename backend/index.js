@@ -1,12 +1,25 @@
 const express = require('express');
 const path = require('path');
+const session = require('./auth/session');
 const app = express();
+app.use(['/auth', '/tasks'], (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 app.use(express.json());
-app.use('/tasks', require('./routes/tasks'));
+app.use('/auth', session.requireMutationHeader, require('./routes/auth'));
+app.use('/tasks', session.requireUser, session.requireMutationHeader, require('./routes/tasks'));
 app.use(express.static(path.join(__dirname, '../dist')));
 app.use((req, res) => res.status(404).json({ error: 'Маршрут не найден.' }));
 app.use((error, req, res, next) => {
+  if (error.status === 400) return res.status(400).json({ error: 'Некорректный JSON.' });
+  if (error.status === 413) return res.status(413).json({ error: 'Слишком большой запрос.' });
   console.error(error);
-  res.status(error.status === 400 ? 400 : 500).json({ error: error.status === 400 ? 'Некорректный JSON.' : 'Ошибка сервера.' });
+  res.status(500).json({ error: 'Ошибка сервера.' });
 });
-app.listen(process.env.PORT || 3005, () => console.log(`Server is running on port ${process.env.PORT || 3005}`));
+if (require.main === module) {
+  const port = process.env.PORT || 3005;
+  app.listen(port, () => console.log(`Server is running on port ${port}`));
+}
+
+module.exports = app;

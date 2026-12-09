@@ -12,9 +12,51 @@
 </head>
 <body>
   <main class="container" id="app" v-cloak>
+    <p v-if="checkingSession" class="empty-state" role="status">Проверяем сессию…</p>
+    <section v-else-if="!user" class="auth-panel" aria-labelledby="auth-heading">
+      <h1 id="auth-heading">{{ authForm.title }}</h1>
+      <p v-if="authSuccess" class="auth-hint" role="status">{{ authSuccess }}</p>
+      <form class="auth-form" @submit.prevent="submitAuth">
+        <div>
+          <label for="auth-username">Логин</label>
+          <input id="auth-username" v-model.trim="credentials.username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required :disabled="authPending" />
+        </div>
+        <div v-if="authMode === 'reset'">
+          <label for="recovery-input">Код восстановления</label>
+          <input id="recovery-input" v-model="recoveryInput" type="text" autocomplete="off" spellcheck="false" maxlength="64" required :disabled="authPending" aria-describedby="recovery-input-hint" />
+          <p id="recovery-input-hint" class="auth-hint">Введите код, сохранённый при регистрации или в настройках аккаунта.</p>
+        </div>
+        <div>
+          <label for="auth-password">{{ authForm.passwordLabel }}</label>
+          <input id="auth-password" v-model="credentials.password" type="password" :autocomplete="authMode === 'login' ? 'current-password' : 'new-password'" minlength="6" maxlength="128" required :disabled="authPending" :aria-describedby="authMode !== 'login' ? 'password-hint' : undefined" />
+          <p v-if="authMode !== 'login'" id="password-hint" class="auth-hint">От 6 до 128 символов.</p>
+        </div>
+        <div v-if="authMode === 'reset'">
+          <label for="password-confirmation">Повторите пароль</label>
+          <input id="password-confirmation" v-model="passwordConfirmation" type="password" autocomplete="new-password" minlength="6" maxlength="128" required :disabled="authPending" />
+        </div>
+        <p v-if="authError" class="task-error" role="alert">{{ authError }}</p>
+        <button type="submit" class="submit-btn" :disabled="authPending">{{ authForm.submit }}</button>
+      </form>
+      <div class="auth-actions">
+        <button v-if="authMode === 'login'" type="button" class="account-button" @click="switchAuthMode('reset')" :disabled="authPending">Забыли пароль?</button>
+        <button type="button" class="account-button" @click="switchAuthMode(authMode === 'login' ? 'register' : 'login')" :disabled="authPending">
+          {{ authMode === 'login' ? 'Регистрация' : 'Вернуться ко входу' }}
+        </button>
+      </div>
+    </section>
+    <recovery-settings v-else-if="recoverySettingsOpen" :initial-code="registrationRecoveryCode" @close="closeRecoverySettings" @session-expired="clearSession('Сессия завершилась. Войдите снова.')"></recovery-settings>
+    <template v-else>
     <header class="header">
       <div><p class="eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО</p><h1>Мои задачи<span>.</span></h1><p class="subtitle">Всё важное — в одном месте.</p></div>
-      <div class="header-count"><strong>{{ tasks.length }}</strong><span>всего задач</span></div>
+      <div class="account-summary">
+        <div class="account-controls">
+          <span class="account-name">{{ user.username }}</span>
+          <button type="button" class="account-button" @click="recoverySettingsOpen = true" :disabled="authPending">Код восстановления</button>
+          <button type="button" class="account-button" @click="logout" :disabled="authPending">Выйти</button>
+        </div>
+        <div class="header-count"><strong>{{ tasks.length }}</strong><span>всего задач</span></div>
+      </div>
     </header>
     <section class="add-task" aria-label="Новая задача">
       <div class="section-heading"><div><p class="eyebrow">НОВЫЙ ПЛАН</p><h2>Добавить задачу</h2></div></div>
@@ -25,7 +67,7 @@
           <p v-if="taskError" id="task-error" class="task-error" role="alert">{{ taskError }}</p>
         </div>
         <div class="priority"><label for="new-priority">Приоритет</label><select id="new-priority" v-model="newTask.priority"><option value="low">Низкий</option><option value="medium">Средний</option><option value="high">Высокий</option></select></div>
-        <button type="button" class="submit-btn" @click.prevent="addNewTask" :disabled="addingTask">Добавить <span aria-hidden="true">↗</span></button>
+        <button type="button" class="submit-btn" @click.prevent="addNewTask" :disabled="addingTask || tasksLoading">Добавить <span aria-hidden="true">↗</span></button>
       </div>
     </section>
     <section class="filters" aria-label="Фильтры и сортировка">
@@ -36,13 +78,35 @@
     </section>
     <section class="tasks" aria-label="Список задач">
       <div class="list-heading"><h2>Список задач <span>{{ sortedTasks.length }}</span></h2><span class="list-caption">ВАШИ ПЛАНЫ</span></div>
-      <p v-if="!sortedTasks.length" class="empty-state">Здесь пока нет задач</p>
+      <p v-if="listError" class="task-error" role="alert">{{ listError }}</p>
+      <p v-if="tasksLoading" class="empty-state" role="status">Загружаем задачи…</p>
+      <p v-else-if="!listError && !sortedTasks.length" class="empty-state">Здесь пока нет задач</p>
       <div v-for="task in sortedTasks" :key="task.id" class="list-item" :class="task.status + '_task'">
         <div class="task-info"><div class="task-meta"><span class="list-priority" :class="task.priority">{{ priorityStatus[task.priority] }}</span><span class="task-status">{{ task.status === 'done' ? 'Выполнена' : task.status === 'cancel' ? 'Отменена' : 'Активна' }}</span></div><span class="task-text">{{ task.text }}</span><span class="task-date">{{ task.date.toLocaleDateString() + ' · ' + task.date.toLocaleTimeString() }}</span></div>
         <div class="task-buttons"><button type="button" class="done" @click.prevent="doneTask(task.id)" :aria-label="task.status === 'cancel' ? 'Вернуть задачу в активные' : 'Завершить задачу'" title="Завершить или вернуть">✓</button><button type="button" class="cancel" @click.prevent="cancelTask(task.id)" :aria-label="task.status === 'done' ? 'Вернуть задачу в активные' : 'Отменить задачу'" title="Отменить или вернуть">×</button><button type="button" class="task-delete" @click.prevent="deleteTask(task.id)" aria-label="Удалить задачу" title="Удалить">⌫</button></div>
       </div>
     </section>
     <footer>СОЗДАВАЙ СВОЙ РИТМ</footer>
+    </template>
   </main>
+  <template id="recovery-settings-template">
+    <section class="auth-panel" aria-labelledby="recovery-heading">
+      <h1 id="recovery-heading" ref="heading" tabindex="-1">Код восстановления</h1>
+      <div v-if="code" class="auth-form">
+        <p>Сохраните код в надёжном месте. Он показывается один раз и понадобится, если вы забудете пароль.</p>
+        <code class="recovery-code">{{ code }}</code>
+      </div>
+      <form v-else class="auth-form" @submit.prevent="generateCode">
+        <p>Подтвердите пароль аккаунта. Новый код заменит предыдущий.</p>
+        <div>
+          <label for="recovery-password">Текущий пароль</label>
+          <input id="recovery-password" v-model="password" type="password" autocomplete="current-password" minlength="6" maxlength="128" required :disabled="pending" />
+        </div>
+        <p v-if="error" class="task-error" role="alert">{{ error }}</p>
+        <button type="submit" class="submit-btn" :disabled="pending">Выпустить код</button>
+      </form>
+      <button type="button" class="account-button" @click="$emit('close')" :disabled="pending">К задачам</button>
+    </section>
+  </template>
 </body>
 </html>
